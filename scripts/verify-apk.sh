@@ -79,6 +79,18 @@ if [ -n "$BADGING" ]; then
   printf '%s\n' "$BADGING" | grep -E '^(package|launchable-activity|leanback-launchable-activity|uses-feature)' || true
   
   echo
+  echo "--- minSdk check (Android 4.4.2 / API 19 needs <= 19; target is 17) ---"
+  MIN_SDK="$(printf '%s\n' "$BADGING" | sed -n "s/^sdkVersion:'\([0-9][0-9]*\)'.*/\1/p" | head -1)"
+  if [ -z "$MIN_SDK" ]; then
+    echo "::warning::could not read minSdkVersion from aapt badging output"
+  elif [ "$MIN_SDK" -le 17 ]; then
+    echo "OK: minSdkVersion=$MIN_SDK (Android 4.4.2 and older devices pass the minSdk gate)"
+  else
+    echo "::error::minSdkVersion=$MIN_SDK is above 17; Android 4.4.2 compatibility was requested"
+    exit 1
+  fi
+
+  echo
   echo "--- Android TV eligibility ---"
   # A TV box can install the APK but never launch it unless the manifest carries
   # the leanback launcher category, so assert it is really in the built APK.

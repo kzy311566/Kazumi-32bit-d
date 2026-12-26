@@ -16,4 +16,4 @@
 # against upstream's `main` branch while the workflow built the newest *release*
 # tag. Those two trees differ, so every patch silently failed to apply on CI and
 # the job failed at the "confirm the patch set landed" gate.
-upstream_tag=2.3.7
+upstream_tag=2.5.1

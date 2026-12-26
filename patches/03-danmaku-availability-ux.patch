@@ -1,5 +1,5 @@
 diff --git a/lib/pages/player/controller/player_danmaku_controller.dart b/lib/pages/player/controller/player_danmaku_controller.dart
-index 268a691..3478af8 100644
+index 8353e610..e2f9e4ed 100644
 --- a/lib/pages/player/controller/player_danmaku_controller.dart
 +++ b/lib/pages/player/controller/player_danmaku_controller.dart
 @@ -4,10 +4,12 @@ import 'package:canvas_danmaku/canvas_danmaku.dart' as canvas;
@@ -52,8 +52,8 @@ index 268a691..3478af8 100644
 +      status == DanmakuLoadStatus.credentialsMissing;
  }
  
- class DanmakuTimeline {
-@@ -141,6 +160,10 @@ abstract class _PlayerDanmakuController with Store {
+ abstract class _PlayerDanmakuController with Store {
+@@ -116,6 +135,10 @@ abstract class _PlayerDanmakuController with Store {
      String pluginName,
      int episode,
    ) async {
@@ -64,7 +64,7 @@ index 268a691..3478af8 100644
      if (isLocalPlayback()) {
        return await _fetchCachedDanmaku(
          bangumiId,
-@@ -148,6 +171,17 @@ abstract class _PlayerDanmakuController with Store {
+@@ -123,6 +146,17 @@ abstract class _PlayerDanmakuController with Store {
          episode,
        );
      }
@@ -82,7 +82,7 @@ index 268a691..3478af8 100644
      return await _fetchDanDanmakuByBgmBangumiID(
        bangumiId,
        episode,
-@@ -230,6 +264,10 @@ abstract class _PlayerDanmakuController with Store {
+@@ -205,6 +239,10 @@ abstract class _PlayerDanmakuController with Store {
            KazumiLogger().w(
                'PlayerController: failed to fetch danmaku online (may be offline)',
                error: e);
@@ -93,7 +93,7 @@ index 268a691..3478af8 100644
            return DanmakuLoadResult.failed(bangumiID: nextBangumiID);
          }
        }
-@@ -290,6 +328,9 @@ abstract class _PlayerDanmakuController with Store {
+@@ -265,6 +303,9 @@ abstract class _PlayerDanmakuController with Store {
        KazumiLogger().w(
            'PlayerController: failed to get danmaku [BgmBangumiID] $bgmBangumiID',
            error: e);
@@ -104,7 +104,7 @@ index 268a691..3478af8 100644
      return DanmakuLoadResult.failed(bangumiID: nextBangumiID);
    }
 diff --git a/lib/pages/player/danmaku_source_sheet.dart b/lib/pages/player/danmaku_source_sheet.dart
-index d02b315..e042afb 100644
+index 3767a049..a399a214 100644
 --- a/lib/pages/player/danmaku_source_sheet.dart
 +++ b/lib/pages/player/danmaku_source_sheet.dart
 @@ -16,6 +16,7 @@ import 'package:kazumi/bean/widget/state_presentation.dart';
@@ -155,7 +155,7 @@ index d02b315..e042afb 100644
    }
  
 diff --git a/lib/pages/video/video_controller.dart b/lib/pages/video/video_controller.dart
-index 08b310b..30a217e 100644
+index 08b310b1..30a217e5 100644
 --- a/lib/pages/video/video_controller.dart
 +++ b/lib/pages/video/video_controller.dart
 @@ -561,7 +561,14 @@ abstract class _VideoPageController with Store implements Disposable {

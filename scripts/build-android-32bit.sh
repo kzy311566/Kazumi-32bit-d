@@ -119,6 +119,8 @@ release \`${APP_VERSION_NAME}\`.
 | DanDanPlay AppId | \`${DANDANAPI_APPID_CLEAN:-<not injected>}\` |
 | DanDanPlay secret | sha256 \`${DANDANAPI_KEY_SHA256}\` |
 | APK sha256 | \`${APK_SHA256}\` |
+| minSdkVersion | \`17\` (Android 4.4.2 / API 19 installable) |
+| ABI | \`armeabi-v7a\` only |
 
 The credentials above were verified against the live API after injection, by
 signing with the bytes that were actually compiled into the app.

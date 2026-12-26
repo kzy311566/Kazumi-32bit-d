@@ -138,6 +138,8 @@ jobs:
           grep -q 'DanmakuCredentialStore.load' lib/main.dart
           grep -q '_buildTimeCredentialsInjected' lib/utils/dandan_credentials.dart
           grep -q 'bangumiMirrorCredentialsAvailable' lib/utils/bangumi_mirror_credentials.dart
+          grep -q 'minSdkVersion 17' android/app/build.gradle
+          grep -q 'skipDependencyChecks=true' android/gradle.properties
           echo "patch set verified"
 
       # Optional: with these secrets set, the APK is signed with a stable key so
@@ -153,19 +155,22 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: bash ../scripts/setup-signing.sh
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         if: steps.exists.outputs.exists != 'true' || inputs.force == true
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Set up Flutter
         if: steps.exists.outputs.exists != 'true' || inputs.force == true
         uses: subosito/flutter-action@v2.16.0
         with:
+          # Upstream 2.5.x declares `flutter: ">=3.50.3"` instead of an exact
+          # version, which flutter-action's flutter-version-file cannot parse
+          # (it requires an exact version). Track the stable channel instead,
+          # matching upstream's own release workflow.
           channel: stable
-          flutter-version-file: upstream/pubspec.yaml
 
       - name: Get Flutter dependencies
         if: steps.exists.outputs.exists != 'true' || inputs.force == true
