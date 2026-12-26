@@ -93,6 +93,49 @@ if [ ! -f "$SRC" ]; then
   exit 1
 fi
 
+# --- minSdk 17 floor --------------------------------------------------------
+# AGP 9 takes the highest minSdk from the dependency manifests (Flutter's
+# embedding declares 24), so tools:overrideLibrary alone does not lower the
+# merged value. Rewrite the compiled binary manifest to minSdkVersion 17, then
+# re-align and re-sign with the same key the Gradle build used.
+echo "Lowering minSdkVersion in the built APK to 17..."
+PATCHED_APK="${SRC%.apk}.minsdk17.apk"
+python3 "$REPO_ROOT/scripts/patch-apk-minsdk.py" "$SRC" "$PATCHED_APK" 17
+
+BUILD_TOOLS_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+BUILD_TOOLS_DIR="$(ls -d "$BUILD_TOOLS_ROOT"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+if [ -z "$BUILD_TOOLS_DIR" ] || [ ! -x "$BUILD_TOOLS_DIR/zipalign" ] || [ ! -x "$BUILD_TOOLS_DIR/apksigner" ]; then
+  echo "::error::zipalign/apksigner not found under $BUILD_TOOLS_ROOT/build-tools"
+  exit 1
+fi
+ALIGNED_APK="${SRC%.apk}.aligned.apk"
+"$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$PATCHED_APK" "$ALIGNED_APK"
+
+if [ -f android/key.properties ]; then
+  # Written by ../scripts/setup-signing.sh when repository signing secrets exist.
+  STORE_FILE="$(grep -E '^storeFile=' android/key.properties | cut -d= -f2-)"
+  KEY_ALIAS="$(grep -E '^keyAlias=' android/key.properties | cut -d= -f2-)"
+  KEY_STORE_PASSWORD="$(grep -E '^storePassword=' android/key.properties | cut -d= -f2-)"
+  KEY_PASSWORD="$(grep -E '^keyPassword=' android/key.properties | cut -d= -f2-)"
+  KEYSTORE="android/${STORE_FILE}"
+else
+  KEYSTORE="${HOME}/.android/debug.keystore"
+  KEY_ALIAS="androiddebugkey"
+  KEY_STORE_PASSWORD="android"
+  KEY_PASSWORD="android"
+fi
+if [ ! -f "$KEYSTORE" ]; then
+  echo "::error::signing keystore not found: $KEYSTORE"
+  exit 1
+fi
+SIGNED_APK="${SRC%.apk}.signed.apk"
+"$BUILD_TOOLS_DIR/apksigner" sign \
+  --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass "pass:$KEY_STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" \
+  --v1-signing-enabled true --v2-signing-enabled true \
+  --out "$SIGNED_APK" "$ALIGNED_APK"
+SRC="$SIGNED_APK"
+
 cp "$SRC" "$DEST"
 
 # Checksums let users and mirrors verify the published artifact, and make it
