@@ -123,6 +123,22 @@ keystore，从第二个版本起就能正常覆盖安装：
 而不是发布一个弹幕静默失效的包。实际已实测通过：19 个单测全绿、
 `Credentials accepted. Danmaku will work in the built APK.`。
 
+## Android 4.4.2 兼容（minSdk 17）
+
+- `patches/05-min-sdk-17-android44.patch` 将 `android/app/build.gradle` 的
+  `minSdkVersion` 改为 `17`，并在 manifest 中用 `tools:overrideLibrary`
+  放行声明了更高 minSdk 的插件。
+- AGP 9 会取依赖中的最高 minSdk（Flutter embedding 声明为 24），所以构建脚本在
+  `flutter build` 之后会把 APK 内的二进制 manifest 改写为 `minSdkVersion 17`，
+  再执行 zipalign 与 v1+v2 重签名；`scripts/verify-apk.sh` 会断言最终 APK 的
+  `minSdkVersion <= 17`。
+- 产物为纯 `armeabi-v7a`，并包含 `libmpv.so`，Android 4.4.2（API 19）设备可以
+  通过安装时的 minSdk 检查。
+
+> 说明：上游 Kazumi 2.5.x 使用较新的 Flutter 引擎与 libmpv，其原生库本身针对更高
+> Android API 编译；minSdk 17 解决的是安装门槛，4.4.2 真机上的运行兼容性仍取决于
+> 上游原生库，建议以实际设备测试为准。
+
 ## 下载
 
 请前往本仓库的 [Releases](https://github.com/kzy311566/Kazumi-32bit-d/releases) 页面。
