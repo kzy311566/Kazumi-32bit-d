@@ -1,5 +1,5 @@
 diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
-index 0594af47..b00feb3f 100644
+index 0594af47..e5c945a3 100644
 --- a/android/app/src/main/AndroidManifest.xml
 +++ b/android/app/src/main/AndroidManifest.xml
 @@ -1,4 +1,5 @@
@@ -23,7 +23,7 @@ index 0594af47..b00feb3f 100644
              <intent-filter>
                  <action android:name="android.intent.action.VIEW"/>
                  <category android:name="android.intent.category.DEFAULT"/>
-@@ -76,6 +84,26 @@
+@@ -76,6 +84,24 @@
              </intent-filter>
          </receiver>
      </application>
@@ -39,13 +39,11 @@ index 0594af47..b00feb3f 100644
 +    <uses-feature
 +        android:name="android.hardware.gamepad"
 +        android:required="false" />
-+    <!-- Android 4.4 (API 19) compatibility. The Flutter tool's supported floor
-+         is higher, but this build intentionally lowers the declared minSdk so
-+         the APK can be installed on API 17+ devices. Libraries that declare a
-+         newer minSdk are overridden because their code paths used here are
-+         runtime-guarded or unused on old devices. -->
++    <!-- Android 4.4 (API 19) compatibility. minSdkVersion 17 is declared in
++         android/app/build.gradle (AGP 9 rejects SDK versions in the manifest).
++         Libraries that declare a newer minSdk are overridden here because
++         their code paths used on old devices are runtime-guarded. -->
 +    <uses-sdk
-+        android:minSdkVersion="17"
 +        tools:overrideLibrary="io.flutter.embedding,com.llfbandit.app_links,com.ryanheise.audioservice,com.ryanheise.audio_session,dev.fluttercommunity.plus.connectivity,io.material.plugins.dynamic_color,com.mr.flutter.plugin.filepicker,com.pravera.flutter_foreground_task,com.pichillilorenzo.flutter_inappwebview_android,io.flutter.plugins.flutter_plugin_android_lifecycle,io.flutter.plugins.imagepicker,com.github.dart_lang.jni,com.github.dart_lang.jni_flutter,dev.fluttercommunity.plus.packageinfo,io.flutter.plugins.sharedpreferences,com.tekartik.sqflite,io.flutter.plugins.urllauncher,dev.fluttercommunity.plus.wakelock,com.alexmercerind.media_kit,com.alexmercerind.media_kit_video,com.ajinasokan.flutterdisplaymode" />
      <uses-permission android:name="android.permission.INTERNET" />
      <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
